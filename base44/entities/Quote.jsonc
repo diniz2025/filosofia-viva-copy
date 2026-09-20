@@ -1,0 +1,49 @@
+{
+  "name": "Quote",
+  "type": "object",
+  "properties": {
+    "philosopher": {
+      "type": "string",
+      "description": "Nome do fil\u00f3sofo"
+    },
+    "text": {
+      "type": "string",
+      "description": "Texto da cita\u00e7\u00e3o"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "\u00e9tica",
+        "metaf\u00edsica",
+        "epistemologia",
+        "pol\u00edtica",
+        "est\u00e9tica",
+        "l\u00f3gica"
+      ],
+      "description": "Categoria filos\u00f3fica"
+    },
+    "is_favorite": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marcado como favorito"
+    }
+  },
+  "required": [
+    "philosopher",
+    "text"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

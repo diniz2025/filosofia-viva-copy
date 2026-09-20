@@ -1,0 +1,43 @@
+{
+  "name": "FavoritePhilosopher",
+  "type": "object",
+  "properties": {
+    "philosopher_name": {
+      "type": "string",
+      "description": "Nome do fil\u00f3sofo favorito"
+    },
+    "philosopher_period": {
+      "type": "string",
+      "description": "Per\u00edodo em que viveu"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas pessoais sobre o fil\u00f3sofo"
+    },
+    "tags": {
+      "type": "string",
+      "description": "Tags para organiza\u00e7\u00e3o (JSON string array)"
+    },
+    "favorite_quote": {
+      "type": "string",
+      "description": "Cita\u00e7\u00e3o favorita deste fil\u00f3sofo"
+    }
+  },
+  "required": [
+    "philosopher_name"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
