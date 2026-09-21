@@ -34,19 +34,31 @@ export default function EssayGenerator() {
   const handleSave = async () => {
     if (!result) return;
     setIsSaving(true);
-    await base44.entities.SavedEssay.create({
-      title: result.title,
-      topic,
-      abstract: result.abstract,
-      introduction: result.introduction,
-      body: JSON.stringify(result.bodyParagraphs || []),
-      conclusion: result.conclusion,
-      references: JSON.stringify(result.references || []),
-      focus,
-      length,
-    });
-    setIsSaving(false);
-    setSaved(true);
+    try {
+      const isAuth = await base44.auth.isAuthenticated();
+      if (!isAuth) {
+        alert('Faça login para salvar o ensaio na sua conta.');
+        setIsSaving(false);
+        return;
+      }
+      await base44.entities.SavedEssay.create({
+        title: result.title,
+        topic,
+        abstract: result.abstract,
+        introduction: result.introduction,
+        body: JSON.stringify(result.bodyParagraphs || []),
+        conclusion: result.conclusion,
+        references: JSON.stringify(result.references || []),
+        focus,
+        length,
+      });
+      setSaved(true);
+    } catch (e) {
+      console.error(e);
+      alert('Não foi possível salvar o ensaio. Faça login para continuar.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleGenerate = async () => {

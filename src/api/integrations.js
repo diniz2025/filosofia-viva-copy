@@ -11,14 +11,9 @@ export const SendEmail = base44.integrations.Core.SendEmail;
 
 export const SendSMS = base44.integrations.Core.SendSMS;
 
-export const UploadFile = base44.integrations.Core.UploadFile;
+export const UploadPublicFile = base44.integrations.Core.UploadPublicFile;
+export const UploadFile = base44.integrations.Core.UploadPublicFile;
 
 export const GenerateImage = base44.integrations.Core.GenerateImage;
 
 export const ExtractDataFromUploadedFile = base44.integrations.Core.ExtractDataFromUploadedFile;
-
-
-
-
-
-

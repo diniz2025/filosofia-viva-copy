@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -29,6 +29,13 @@ export default function ResearchAssistant() {
   const [attachedFiles, setAttachedFiles] = useState([]);
   const [isUploadingFile, setIsUploadingFile] = useState(false);
   const [showMapForAnswer, setShowMapForAnswer] = useState(null);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    if (activeTab === 'chat' && conversationHistory.length > 0) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [conversationHistory.length, isProcessing, activeTab]);
 
   const handleFileUpload = async (event) => {
     const files = Array.from(event.target.files);
@@ -38,14 +45,14 @@ export default function ResearchAssistant() {
     try {
       const uploadedFiles = [];
       for (const file of files) {
-        const result = await base44.integrations.Core.UploadFile({ file });
+        const result = await base44.integrations.Core.UploadPublicFile({ file });
         uploadedFiles.push({
           name: file.name,
           url: result.file_url,
           type: file.type
         });
       }
-      setAttachedFiles([...attachedFiles, ...uploadedFiles]);
+      setAttachedFiles(prev => [...prev, ...uploadedFiles]);
     } catch (error) {
       console.error('Erro ao fazer upload:', error);
       alert('Erro ao fazer upload do arquivo');
@@ -62,9 +69,10 @@ export default function ResearchAssistant() {
     const userQuestion = questionText || question;
     if (!userQuestion.trim()) return;
 
-    // Add user question to history
     const currentFiles = [...attachedFiles];
+    const qId = `q-${Date.now()}`;
     const newHistory = [...conversationHistory, {
+      id: qId,
       type: 'question',
       content: userQuestion,
       files: currentFiles,
@@ -76,10 +84,9 @@ export default function ResearchAssistant() {
     setIsProcessing(true);
 
     try {
-      // Build context from conversation history
       const contextPrompt = newHistory
-        .slice(-4) // Last 2 Q&A pairs for context
-        .map(item => item.type === 'question' ? `Usuário: ${item.content}` : `Assistente: ${item.content.answer}`)
+        .slice(-4)
+        .map(item => item.type === 'question' ? `Usuário: ${item.content}` : `Assistente: ${item.content?.answer || ''}`)
         .join('\n');
 
       const prompt = `Você é um assistente de pesquisa especializado em filosofia. Responda em português brasileiro de forma clara, concisa e academicamente rigorosa.
@@ -145,47 +152,70 @@ ${currentFiles.length > 0 ? '\n\nO usuário anexou arquivos para contexto adicio
       }
 
       const response = await base44.integrations.Core.InvokeLLM(llmParams);
+      const answerId = `ans-${Date.now()}`;
+      const hasConcepts = response.keyConcepts && response.keyConcepts.length > 0;
 
-      // Generate illustrative image for philosophical concepts
-      let generatedImage = null;
-      if (response.keyConcepts && response.keyConcepts.length > 0) {
-        try {
-          const imagePrompt = `Create a beautiful, artistic visualization representing ${response.keyConcepts[0]} in philosophy. Style: abstract, philosophical, contemplative, soft colors, symbolic imagery.`;
-          const imageResult = await base44.integrations.Core.GenerateImage({
-            prompt: imagePrompt
-          });
-          generatedImage = imageResult.url;
-        } catch (error) {
-          console.log('Could not generate image:', error);
-        }
-      }
-
-      // Add AI response to history
-      setConversationHistory([...newHistory, {
+      // Immediately display response to user (no lag waiting for image generation)
+      setConversationHistory(prev => [...prev, {
+        id: answerId,
         type: 'answer',
         content: response,
-        image: generatedImage,
+        image: null,
+        isGeneratingImage: hasConcepts,
         timestamp: new Date().toISOString()
       }]);
+      setIsProcessing(false);
 
-      // Track user interest
+      // Generate illustrative concept image in the background
+      if (hasConcepts) {
+        (async () => {
+          try {
+            const imagePrompt = `Create a beautiful, artistic visualization representing ${response.keyConcepts[0]} in philosophy. Style: abstract, philosophical, contemplative, soft colors, symbolic imagery.`;
+            const imageResult = await base44.integrations.Core.GenerateImage({
+              prompt: imagePrompt
+            });
+            if (imageResult?.url) {
+              setConversationHistory(prev =>
+                prev.map(item =>
+                  item.id === answerId ? { ...item, image: imageResult.url, isGeneratingImage: false } : item
+                )
+              );
+            } else {
+              setConversationHistory(prev =>
+                prev.map(item =>
+                  item.id === answerId ? { ...item, isGeneratingImage: false } : item
+                )
+              );
+            }
+          } catch (err) {
+            console.log('Background image generation failed:', err);
+            setConversationHistory(prev =>
+              prev.map(item =>
+                item.id === answerId ? { ...item, isGeneratingImage: false } : item
+              )
+            );
+          }
+        })();
+      }
+
+      // Track user interest safely
       try {
         await base44.entities.UserInterest.create({
           interaction_type: 'concept_view',
           context: `Research question: ${userQuestion.substring(0, 100)}`
         });
       } catch (error) {
-        console.log('Could not track interest:', error);
+        // Safe for unauthenticated guests
       }
 
     } catch (error) {
       console.error('Erro ao processar pergunta:', error);
-      setConversationHistory([...newHistory, {
+      setConversationHistory(prev => [...prev, {
+        id: `err-${Date.now()}`,
         type: 'error',
         content: 'Desculpe, ocorreu um erro ao processar sua pergunta. Por favor, tente novamente.',
         timestamp: new Date().toISOString()
       }]);
-    } finally {
       setIsProcessing(false);
     }
   };
@@ -335,7 +365,7 @@ ${currentFiles.length > 0 ? '\n\nO usuário anexou arquivos para contexto adicio
           )}
 
           {/* Conversation History - only for chat tab */}
-          <div className={activeTab !== 'chat' ? 'hidden' : 'space-y-6 mb-24'}>
+          <div className={activeTab !== 'chat' ? 'hidden' : 'space-y-6 mb-8 pb-52'}>
             <AnimatePresence>
               {conversationHistory.map((item, idx) => (
                 <motion.div
@@ -408,14 +438,20 @@ ${currentFiles.length > 0 ? '\n\nO usuário anexou arquivos para contexto adicio
                         )}
                       </AnimatePresence>
 
-                      {/* Generated Image */}
+                      {/* Generated Image or Background Image Loader */}
                       {item.image && !showMapForAnswer && (
                         <div className="mb-6">
                           <img 
                             src={item.image} 
                             alt="Visualização do conceito"
-                            className="w-full rounded-[16px] clay-card"
+                            className="w-full max-h-[420px] object-cover rounded-[16px] clay-card"
                           />
+                        </div>
+                      )}
+                      {item.isGeneratingImage && !item.image && !showMapForAnswer && (
+                        <div className="mb-6 clay-card bg-gradient-to-br from-[#E0BBE4]/20 to-[#B4E7CE]/20 p-4 rounded-[16px] flex items-center gap-3">
+                          <Loader className="w-4 h-4 text-[#A888B5] animate-spin" />
+                          <p className="text-xs text-gray-600 font-medium">Gerando ilustração conceitual em segundo plano...</p>
                         </div>
                       )}
 
@@ -557,16 +593,17 @@ ${currentFiles.length > 0 ? '\n\nO usuário anexou arquivos para contexto adicio
                 <div className="clay-card bg-gradient-to-br from-[#E0BBE4]/20 to-[#D4A5D8]/20 p-6 rounded-[20px]">
                   <div className="flex items-center gap-3">
                     <Loader className="w-5 h-5 text-[#A888B5] animate-spin" />
-                    <p className="text-gray-700">Pesquisando e elaborando resposta...</p>
+                    <p className="text-gray-700">Pesquisando e elaborando resposta com rigor acadêmico...</p>
                   </div>
                 </div>
               </motion.div>
             )}
+            <div ref={messagesEndRef} />
           </div>
 
           {/* Input Area - Fixed at bottom - only for chat */}
-          {activeTab !== 'chat' ? null : <div className="h-28" />}
-          <div className={`fixed bottom-0 left-0 right-0 bg-gradient-to-t from-[#F5F0F6] via-[#F5F0F6] to-transparent pt-8 pb-6 px-6 ${activeTab !== 'chat' ? 'hidden' : ''}`}>
+          {activeTab !== 'chat' ? null : <div className="h-44" />}
+          <div className={`fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-[#F5F0F6] via-[#F5F0F6]/95 to-transparent pt-6 pb-6 px-6 ${activeTab !== 'chat' ? 'hidden' : ''}`}>
             <div className="max-w-5xl mx-auto">
               {conversationHistory.length > 0 && (
                 <div className="flex justify-center mb-4">
