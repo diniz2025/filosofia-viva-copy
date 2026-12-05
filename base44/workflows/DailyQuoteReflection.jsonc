@@ -1,0 +1,66 @@
+{
+  "description": "Todo dia \u00e0s 9h envia a cada usu\u00e1rio uma cita\u00e7\u00e3o dos seus pr\u00f3prios favoritos. Duas horas depois, o assistente de filosofia cria uma pergunta de reflex\u00e3o ligada aos seus conceitos favoritos.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 9 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "daily_quote_reflection",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_daily_quotes": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendDailyQuotes",
+            "args": {}
+          },
+          "then": "wait_two_hours",
+          "x-base44": {
+            "title": "Enviar cita\u00e7\u00e3o do dia"
+          }
+        }
+      },
+      {
+        "wait_two_hours": {
+          "wait": "PT2H",
+          "then": "send_reflection_questions",
+          "x-base44": {
+            "title": "Esperar 2 horas"
+          }
+        }
+      },
+      {
+        "send_reflection_questions": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendReflectionQuestions",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Enviar pergunta de reflex\u00e3o"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Reflex\u00e3o Di\u00e1ria com Cita\u00e7\u00e3o"
+}

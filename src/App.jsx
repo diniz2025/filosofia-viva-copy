@@ -10,6 +10,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import Reflexao from './pages/Reflexao';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -77,6 +78,14 @@ const AuthenticatedApp = () => {
         element={
           <LayoutWrapper currentPageName="ResearchAssistant">
             <Pages.ResearchAssistant />
+          </LayoutWrapper>
+        }
+      />
+      <Route
+        path="/reflexao"
+        element={
+          <LayoutWrapper currentPageName="Reflexao">
+            <Reflexao />
           </LayoutWrapper>
         }
       />
