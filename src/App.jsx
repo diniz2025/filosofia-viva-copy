@@ -11,6 +11,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Reflexao from './pages/Reflexao';
+import PoliticaSeguranca from './pages/PoliticaSeguranca';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -86,6 +87,14 @@ const AuthenticatedApp = () => {
         element={
           <LayoutWrapper currentPageName="Reflexao">
             <Reflexao />
+          </LayoutWrapper>
+        }
+      />
+      <Route
+        path="/politica-de-seguranca"
+        element={
+          <LayoutWrapper currentPageName="PoliticaSeguranca">
+            <PoliticaSeguranca />
           </LayoutWrapper>
         }
       />
