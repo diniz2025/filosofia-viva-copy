@@ -20,7 +20,9 @@ export const POLICY_SECTIONS = [
   {
     title: '3. Aviso de copyright',
     paragraphs: [
-      '© 2026 Filosofia Viva. Todos os direitos reservados. Qualquer uso não autorizado do conteúdo pode resultar em medidas administrativas e judiciais.',
+      '© 2026 Filosofia Viva. Todos os direitos reservados.',
+      'Este site foi criado pela DCG Corretora de Seguros LTDA, sob a supervisão de Nadjair Diniz Barbosa (Diniz). Nenhuma parte do conteúdo, do código ou da estrutura pode ser copiada, reproduzida ou utilizada sem autorização expressa e por escrito.',
+      'O conteúdo tem finalidade de enriquecimento cultural da humanidade, para aprimorar as capacidades humanitárias, sem fins lucrativos. Qualquer uso não autorizado pode resultar em medidas administrativas e judiciais.',
     ],
   },
   {
