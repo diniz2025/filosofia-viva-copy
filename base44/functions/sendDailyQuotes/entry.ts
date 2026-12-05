@@ -11,10 +11,10 @@ export default async function(req) {
   const users = await sr.entities.User.list();
   const quotes = (await sr.entities.Quote.filter({}, { limit: 1000 })).items;
 
+  if (quotes.length === 0) return Response.json({ sent: 0, total_users: users.length });
+
   const results = await Promise.allSettled(users.map(async (u) => {
-    const mine = quotes.filter((q) => q.created_by_id === u.id);
-    if (mine.length === 0) return 'skipped';
-    const q = mine[Math.floor(Math.random() * mine.length)];
+    const q = quotes[Math.floor(Math.random() * quotes.length)];
 
     await sr.entities.DailyReflection.create({
       user_id: u.id,
