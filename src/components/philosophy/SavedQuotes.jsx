@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Heart, Trash2, Filter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import AudioModeBar from '@/components/audio/AudioModeBar';
 
 const categories = [
   'todos',
@@ -110,6 +111,12 @@ export default function SavedQuotes() {
           Mostrando <span className="font-bold text-[#D4A5D8]">{filteredQuotes.length}</span> citação(ões)
         </p>
       </div>
+
+      {filteredQuotes.length > 0 && (
+        <AudioModeBar
+          items={filteredQuotes.map((q) => ({ text: `"${q.text}" — ${q.philosopher}` }))}
+        />
+      )}
 
       {/* Quotes Grid */}
       <div className="grid md:grid-cols-2 gap-6">

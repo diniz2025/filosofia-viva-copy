@@ -1,4 +1,5 @@
 import React from 'react';
+import NarrationButton from '@/components/audio/NarrationButton';
 
 export default function ReflectionCard({ reflection }) {
   return (
@@ -15,6 +16,11 @@ export default function ReflectionCard({ reflection }) {
       ) : (
         <p className="text-xs text-gray-500">A pergunta de reflexão chega cerca de duas horas depois.</p>
       )}
+      <div className="pt-1">
+        <NarrationButton
+          text={`"${reflection.quote_text}" — ${reflection.philosopher}. ${reflection.question || ''}`}
+        />
+      </div>
     </div>
   );
 }

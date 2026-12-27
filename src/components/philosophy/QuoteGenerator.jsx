@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Sparkles, Heart, Save, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import NarrationButton from '@/components/audio/NarrationButton';
 
 const themes = [
   'Amor e Relacionamentos',
@@ -214,6 +215,12 @@ export default function QuoteGenerator({ onQuoteSaved }) {
                 <Heart className="w-5 h-5" />
                 Favoritar
               </button>
+
+              <NarrationButton
+                text={`"${generatedQuote.quote}" — ${generatedQuote.author}. ${generatedQuote.explanation || ''}`}
+                className="clay-button px-6 py-3 bg-white/70 text-gray-700 font-semibold rounded-[16px] hover:scale-105 transition-transform flex items-center gap-2"
+                iconClass="w-5 h-5"
+              />
             </div>
           </motion.div>
         )}

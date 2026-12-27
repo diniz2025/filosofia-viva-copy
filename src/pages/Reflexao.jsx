@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Loader } from 'lucide-react';
 import ReflectionCard from '@/components/reflection/ReflectionCard';
+import AudioModeBar from '@/components/audio/AudioModeBar';
 
 export default function Reflexao() {
   const [items, setItems] = useState(null);
@@ -33,6 +34,13 @@ export default function Reflexao() {
   return (
     <div className="max-w-2xl mx-auto px-6 py-12 space-y-6">
       <h1 className="text-3xl font-bold text-gray-800">Reflexão diária</h1>
+      {items.length > 0 && (
+        <AudioModeBar
+          items={items.map((r) => ({
+            text: `"${r.quote_text}" — ${r.philosopher}. ${r.question ? 'Reflexão: ' + r.question : ''}`,
+          }))}
+        />
+      )}
       {items.length === 0 && (
         <p className="text-gray-600">
           Você ainda não recebeu nenhuma reflexão. Uma citação dos seus favoritos chega todos os dias, seguida de uma pergunta para pensar.

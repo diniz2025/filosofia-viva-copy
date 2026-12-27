@@ -1,6 +1,7 @@
 import React from 'react';
 import { Quote, Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
+import AudioModeBar from '@/components/audio/AudioModeBar';
 
 const inspirationalQuotes = [
   {
@@ -27,7 +28,9 @@ const inspirationalQuotes = [
 
 export default function QuoteCard() {
   return (
-    <div className="grid sm:grid-cols-2 gap-6">
+    <div className="space-y-6">
+      <AudioModeBar items={inspirationalQuotes.map((q) => ({ text: `"${q.text}" — ${q.author}` }))} />
+      <div className="grid sm:grid-cols-2 gap-6">
       {inspirationalQuotes.map((quote, idx) => (
         <motion.div
           key={idx}
@@ -46,6 +49,7 @@ export default function QuoteCard() {
           </button>
         </motion.div>
       ))}
+      </div>
     </div>
   );
 }
